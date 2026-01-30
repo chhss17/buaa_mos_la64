@@ -359,6 +359,7 @@ static void load_icode(struct Env *e, const void *binary, size_t size) {
 	struct Page *p;
 	page_alloc(&p);
 
+	//	set up user stack
 	page_insert(e->env_pgdir, e->env_asid, p, e->env_tf.regs[3], PTE_V | PTE_P | PTE_PLV | PTE_MAT | PTE_D);
 
 	/* Step 3: Set 'e->env_tf.era' to 'ehdr->e_entry'. */
@@ -489,7 +490,6 @@ void env_run(struct Env *e) {
 	/* Step 2: Change 'curenv' to 'e'. */
 	curenv = e;
 	curenv->env_runs++; // lab6
-	printk("The process %0x is running!\n", curenv->env_id);
 	/* Step 3: Change 'cur_pgdir' to 'curenv->env_pgdir', switching to its address space. */
 	/* Exercise 3.8: Your code here. (1/2) */
 

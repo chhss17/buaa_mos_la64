@@ -47,5 +47,6 @@ int main() {
 		syscall_yield();
 	}
 	debugf("@father exit\n");
+	while(1);
 	return 0;
 }

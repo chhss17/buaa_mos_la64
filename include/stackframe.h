@@ -4,10 +4,10 @@
 
 // clang-format off
 .macro SAVE_ALL
+	csrwr   x, csr_save2
 	csrrd   x, csr_prmd
 	andi    x, x, 0x3
 	beq     x, zero, 1f
-	move    x, sp
 	csrwr	sp,csr_save0
 	b       2f
 1:
@@ -23,6 +23,7 @@
 	st.d    x, sp, TF_ERA
 	csrrd   x, csr_badv
 	st.d    x, sp, TF_BADV
+	csrwr	x, csr_save2
 	st.d    $r0, sp, TF_REG0
 	st.d    $r1, sp, TF_REG1
 	st.d    $r2, sp, TF_REG2

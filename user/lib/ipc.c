@@ -14,7 +14,7 @@ void ipc_send(u_int whom, u_int val, const void *srcva, u_int perm) {
 	while ((r = syscall_ipc_try_send(whom, val, srcva, perm)) == -E_IPC_NOT_RECV) {
 		syscall_yield();
 	}
-	//user_assert(r == 0);
+	user_assert(r == 0);
 }
 
 // Receive a value.  Return the value and store the caller's envid
@@ -23,11 +23,9 @@ void ipc_send(u_int whom, u_int val, const void *srcva, u_int perm) {
 // Hint: use env to discover the value and who sent it.
 u_int ipc_recv(u_int *whom, void *dstva, u_int *perm) {
 	int r = syscall_ipc_recv(dstva);
-	debugf("recv ok22222!\n");
 	if (r != 0) {
 		user_panic("syscall_ipc_recv err: %d", r);
 	}
-	debugf("recv ok!\n");
 	int result = *(u_int*)dstva;
 
 	return result;

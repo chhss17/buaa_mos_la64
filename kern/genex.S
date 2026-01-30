@@ -4,11 +4,11 @@
 .macro BUILD_HANDLER exception handler
 LEAF(handle_\exception)
 	move    a0, sp
+	csrrd 	t1, csr_save0
+	st.d    t1, sp, TF_REG3	
 	csrwr	sp, csr_save1
 	bl      \handler
 	csrwr   sp, csr_save1
-	csrrd 	t1, csr_save0
-	st.d    t1, sp, TF_REG3
 	move  	t1, sp
 	csrwr	t1, csr_save0
 	b       ret_from_exception

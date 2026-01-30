@@ -263,15 +263,15 @@ int sys_exofork(void) {
 	/* Step 2: Copy the current Trapframe below 'KSTACKTOP' to the new env's 'env_tf'. */
 	/* Exercise 4.9: Your code here. (2/3) */
 
-	e->env_tf = *((struct Trapframe *)KSTACKTOP - 1);
+	//	e->env_tf = *((struct Trapframe *)KSTACKTOP - 1);
 
 	/* Step 3: Set the new env's 'env_tf.regs[2]' to 0 to indicate the return value in child. */
 	/* Exercise 4.9: Your code here. (3/3) */
 
+	e->env_tf  = curenv->env_tf;
 	e->env_tf.regs[4] = 0;
-	e->env_status = ENV_NOT_RUNNABLE;
+	e->env_status = ENV_RUNNABLE;
 	e->env_pri = curenv->env_pri;
-
 	return e->env_id;
 }
 
@@ -354,8 +354,6 @@ int sys_set_trapframe(u_int envid, struct Trapframe *tf) {
 	try(envid2env(envid, &env, 1));
 	if (env == curenv) {
 		*((struct Trapframe *)KSTACKTOP - 1) = *tf;
-		// return `tf->regs[2]` instead of 0, because return value overrides regs[2] on
-		// current trapframe.
 		return tf->regs[4];
 	} else {
 		env->env_tf = *tf;
@@ -470,16 +468,9 @@ int sys_ipc_try_send(u_int envid, u_long value, u_long srcva, u_int perm) {
 	// 	}
 	// 	try(page_insert(e->env_pgdir, e->env_asid, p, e->env_ipc_dstva, perm));
 	// }
-	p = page_lookup(curenv->env_pgdir, srcva, NULL);
-	if (p == NULL) {
-		return E_INVAL;
-	}
-	printk("1send ok!\n");
+	try(page_alloc(&p));
 	try(page_insert(e->env_pgdir, e->env_asid, p, e->env_ipc_dstva, PTE_V | PTE_P | PTE_PLV | PTE_MAT | PTE_D));
-
-	printk("send ok!\n");
-	memcpy((void *)page2kva(p), (void*)e->env_ipc_value, 8);
-	printk("send ok!\n");
+	*(int *)page2kva(p) = e->env_ipc_value;
 
 	return 0;
 }

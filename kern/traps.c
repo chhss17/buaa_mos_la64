@@ -26,12 +26,9 @@ void timer_interrupt()
 
 void do_exception()
 {
-	printk("clock is done\n");
 	u_long estat;
 
-//	estat = read_csr_64(csr_estat);
 	asm("csrrd %0, 0x5" : "=r"(estat) :);
-	// printk("estat is %lx\n", estat);
 
 	if (estat & ESTAT_TI)
 	{
@@ -42,8 +39,20 @@ void do_exception()
 
 void handle_pages()
 {
-	printk("do pages!!!!\n");
+	u_long badv;
+	struct Page *pp;
+	asm("csrrd %0, 0x7" : "=r"(badv) :);
+	printk("do pages:%lx\n",badv);
 	while(1);
+	u_long estat,esubcode;
+	asm("csrrd %0, 0x5" : "=r"(estat) :);
+	esubcode = estat >> 22;
+	printk("estat:%lx\n",esubcode);
+	pp = page_lookup(curenv->env_pgdir,badv,NULL);
+	if(pp == NULL){
+		page_alloc(&pp);
+		page_insert(curenv->env_pgdir,curenv->env_asid,pp,badv,PTE_V | PTE_P | PTE_PLV | PTE_MAT | PTE_D);
+	}
 }
 
 /* Overview:
