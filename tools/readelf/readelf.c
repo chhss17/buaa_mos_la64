@@ -14,7 +14,7 @@ int is_elf_format(const void *binary, size_t size) {
 	Elf64_Ehdr *ehdr = (Elf64_Ehdr *)binary;
 	return size >= sizeof(Elf64_Ehdr) && ehdr->e_ident[EI_MAG0] == ELFMAG0 &&
 	       ehdr->e_ident[EI_MAG1] == ELFMAG1 && ehdr->e_ident[EI_MAG2] == ELFMAG2 &&
-	       ehdr->e_ident[EI_MAG3] == ELFMAG3;
+	       ehdr->e_ident[EI_MAG3] == ELFMAG3 && ehdr->e_ident[EI_CLASS] == ELFCLASS64;
 }
 
 /* Overview:
@@ -44,6 +44,9 @@ int readelf(const void *binary, size_t size) {
 	Elf64_Half sh_entry_size;
 	/* Exercise 1.1: Your code here. (1/2) */
 
+	if (ehdr->e_shoff > size || (ehdr->e_shnum &&
+	    (ehdr->e_shentsize != sizeof(Elf64_Shdr) ||
+	     ehdr->e_shnum > (size - ehdr->e_shoff) / sizeof(Elf64_Shdr)))) return -1;
 	sh_table = binary + ehdr->e_shoff;
 	sh_entry_count = ehdr->e_shnum;
 	sh_entry_size = ehdr->e_shentsize;
@@ -52,13 +55,13 @@ int readelf(const void *binary, size_t size) {
 	// The index should start from 0.
 	for (int i = 0; i < sh_entry_count; i++) {
 		const Elf64_Shdr *shdr;
-		unsigned int addr;
+		unsigned long addr;
 		/* Exercise 1.1: Your code here. (2/2) */
 
-		shdr = (Elf64_Shdr *)sh_table + i;
+		shdr = sh_table + i * sh_entry_size;
 		addr = shdr->sh_addr;
 
-		printf("%d:0x%x\n", i, addr);
+		printf("%d:0x%lx\n", i, addr);
 	}
 
 	return 0;

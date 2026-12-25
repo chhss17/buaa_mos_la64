@@ -13,7 +13,7 @@
 #define ENTRY_SIZE 8
 #define PGSHIFT 12
 #define PDSHIFT 21 // 22 
-#define PDX(va) ((((u_long)(va)) >> PDSHIFT) & 0x01FF) //0x03FF
+#define PDX(va) ((((u_long)(va)) >> PDSHIFT) & 0x03FF)
 #define PTX(va) ((((u_long)(va)) >> PGSHIFT) & 0x01FF) //0x03FF
 #define PTE_ADDR(pte) (((u_long)(pte)) & ~0xFFF)
 #define PTE_FLAGS(pte) (((u_long)(pte)) & 0xFFF)
@@ -41,10 +41,11 @@
 
 #define PTE_P	(1UL << 7)
 // Copy On Write. Reserved for software, used by fork.
-#define PTE_COW 0x0002
+#define PTE_COW 0x0100
 
 // Shared memmory. Reserved for software, used by fork.
-#define PTE_LIBRARY 0x0020
+#define PTE_LIBRARY 0x0200
+#define PTE_DIRTY 0x0400 // software dirty flag for the block cache
 
 // Memory segments (32-bit kernel mode addresses)
 #define KUSEG 0x0000000000000000ULL
@@ -56,14 +57,13 @@
 #define KSTACKTOP 0x90000000C0000000 //0x9000 0000 0020 0000
 #define ULIM 0x9000000000000000
 
-#define UVPT (ULIM - PDMAP) 	//0x8fff ffff ffE0 0000
-#define UPAGES (UVPT - PDMAP) 	//0x8fff ffff ffC0 0000
-#define UENVS (UPAGES - PDMAP)	//0x8fff ffff ffA0 0000
-
-#define UTOP 0x9000000000000000
-#define UXSTACKTOP 0x900000000A000000 		
-
-#define USTACKTOP 0x0000000008000000
+// 10 directory bits and 9 table bits cover 2 GiB with 4 KiB pages.
+#define UVPT (0x80000000UL - 2 * PDMAP)
+#define UPAGES (UVPT - PDMAP)
+#define UENVS (UPAGES - PDMAP)
+#define UTOP UENVS
+#define UXSTACKTOP UTOP
+#define USTACKTOP (UXSTACKTOP - 2 * PAGE_SIZE)
 #define UTEXT PDMAP //0x0020 0000
 #define UCOW (UTEXT - PTMAP) //0x001F F000
 #define UTEMP (UCOW - PTMAP) //0X001F E000

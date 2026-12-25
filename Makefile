@@ -6,82 +6,32 @@ target_dir              := target
 mos_elf                 := $(target_dir)/mos
 user_disk               := $(target_dir)/fs.img
 qemu_pts                := $(shell [ -f .qemu_log ] && grep -Eo '/dev/pts/[0-9]+' .qemu_log)
-link_script             := kernel.lds
-
-modules                 := lib init kern
-targets                 := $(mos_elf)
-syms_file               := $(target_dir)/prog.syms
-qemu_files              := $(mos_elf)
-
-QEMU_FLAGS              := -M virt -m 4G -d in_asm,mmu -D debug.log -nographic \
-#-initrd $(user_disk)
+QEMU_FLAGS              = -M virt -m 4G -nographic
+# Load a fresh RAM disk just above managed physical memory.
+disk_flags              := -device loader,file=$(user_disk),addr=0x3800000,force-raw=on
+QEMU_FLAGS              += $(if $(wildcard $(user_disk)),$(disk_flags))
 
 ifneq ($(prog),)
 dbg_elf                 := -ex "add-symbol-file $(prog)"
 endif
 
-lab-ge = $(shell [ "$$(echo $(lab)_ | cut -f1 -d_)" -ge $(1) ] && echo true)
-
-ifeq ($(call lab-ge,3),true)
-	user_modules    += user/bare
-endif
-
-ifeq ($(call lab-ge,4),true)
-	user_modules    += user
-endif
-
-ifeq ($(call lab-ge,5),true)
-	user_modules    += fs
-	targets         += fs-image
-endif
-
-CFLAGS                  += -DLAB=$(shell echo $(lab) | cut -f1 -d_)
-
-objects                 := $(addsuffix /*.o, $(modules)) $(addsuffix /*.x, $(user_modules))
-modules                 += $(user_modules)
-
-CFLAGS                  += -DLAB=$(shell echo $(lab) | cut -f1 -d_)
-
-.PHONY: all test tools $(modules) clean run dbg_run dbg_pts dbg objdump fs-image clean-and-all connect
-
+.DEFAULT_GOAL := all
 .ONESHELL:
-clean-and-all: clean
-	$(MAKE) all
+.PHONY: prepare all clean-and-all test debug release tools lib init kern user user/bare fs fs-image clean run dbg_run dbg_pts dbg objdump connect
 
-test: export test_dir = tests/lab$(lab)
-test: clean-and-all
+# The recursive build sees only the selected version of each source.
+test: stage_flags := --test
+prepare:
+	python3 tools/stage.py "$(lab)" $(stage_flags)
 
-include mk/tests.mk mk/profiles.mk
-export CC CFLAGS LD LDFLAGS lab
+all test clean-and-all: prepare
+	$(MAKE) -C target/src -f mk/build.mk all
 
-all: $(targets)
-
-$(target_dir):
-	mkdir -p $@
-
-tools:
-	CC="$(HOST_CC)" CFLAGS="$(HOST_CFLAGS)" $(MAKE) --directory=$@
-
-$(modules): tools
-	$(MAKE) --directory=$@
-
-$(mos_elf): $(modules) $(target_dir)
-	$(LD) $(LDFLAGS) -o $(mos_elf) -T $(link_script) $(objects)
-
-fs-image: $(target_dir) user
-	$(MAKE) --directory=fs image fs-files="$(addprefix ../, $(fs-files))"
-
-fs: user
-user: lib
+debug release tools lib init kern user user/bare fs fs-image: prepare
+	$(MAKE) -C target/src -f mk/build.mk $@
 
 clean:
-	for d in * tools/readelf user/* tests/*; do
-		if [ -f $$d/Makefile ]; then
-			$(MAKE) --directory=$$d clean
-		fi
-	done
-	rm -rf *.o *~ $(target_dir) include/generated
-	find . -name '*.objdump' -exec rm {} ';'
+	$(RM) -r target
 
 run:
 	$(QEMU) $(QEMU_FLAGS) -kernel $(mos_elf)
@@ -104,5 +54,5 @@ connect:
 
 
 objdump:
-	@find * \( -name '*.b' -o -path $(mos_elf) \) -exec sh -c \
+	@find target \( -name '*.b' -o -path $(mos_elf) \) -exec sh -c \
 	'$(CROSS_COMPILE)objdump {} -aldS > {}.objdump && echo {}.objdump' ';'

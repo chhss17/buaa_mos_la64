@@ -21,11 +21,11 @@ static void fs_check() {
 	u_int *bits;
 
 	// back up bitmap
-	if ((r = syscall_mem_alloc(0, (void *)PTMAP, PTE_D)) < 0) {
+	if ((r = syscall_mem_alloc(0, (void *)UTEMP, PTE_D)) < 0) {
 		user_panic("syscall_mem_alloc: %d", r);
 	}
 
-	bits = (u_int *)PTMAP;
+	bits = (u_int *)UTEMP;
 	memcpy(bits, bitmap, PTMAP);
 
 	// allocate block

@@ -12,6 +12,6 @@ fsipcbuf:
 .text
 LEAF(_start)
 	ld.w    a0, sp, 0
-	ld.w    a1, sp, 4
+	ld.d    a1, sp, 8
 	bl      libmain
 END(_start)

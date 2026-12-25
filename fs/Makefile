@@ -1,3 +1,4 @@
+image_dir   ?= ../target
 user_dir    := ../user
 tools_dir   := ../tools
 INCLUDES    := -I../include -I$(user_dir)/include
@@ -29,14 +30,17 @@ FSIMGFILES  := rootfs/motd rootfs/newmotd $(USERAPPS) $(fs-files)
 
 .PHONY: all clean image
 
-all: serv.x check.x $(FSLIB)
+all: check.x $(FSLIB)
+ifneq ($(filter 5_4,$(stages)),)
+all: serv.x
+endif
 
 clean:
 	rm -rf *~ *.o *.b.c *.b *.x
 
 image: $(tools_dir)/fsformat
-	dd if=/dev/zero of=../target/fs.img bs=4096 count=1024 2>/dev/null
-	dd if=/dev/zero of=../target/empty.img bs=4096 count=1024 2>/dev/null
+	dd if=/dev/zero of=$(image_dir)/fs.img bs=4096 count=1024 2>/dev/null
+	dd if=/dev/zero of=$(image_dir)/empty.img bs=4096 count=1024 2>/dev/null
 	# using awk to remove paths with identical basename from FSIMGFILES
-	$(tools_dir)/fsformat ../target/fs.img \
+	$(tools_dir)/fsformat $(image_dir)/fs.img \
 		$$(printf '%s\n' $(FSIMGFILES) | awk -F/ '{ ns[$$NF]=$$0 } END { for (n in ns) { print ns[n] } }')

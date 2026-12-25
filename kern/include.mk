@@ -1,15 +1,23 @@
-lab-ge = $(shell [ "$$(echo $(lab)_ | cut -f1 -d_)" -ge $(1) ] && echo true)
+targets := machine.o printk.o panic.o
 
-targets             := machine.o printk.o panic.o
-
-ifeq ($(call lab-ge,2), true)
-	targets     += pmap.o tlb_asm.o tlbex.o
+ifneq ($(filter 2_1,$(stages)),)
+targets += pmap.o
 endif
-
-ifeq ($(call lab-ge,3), true)
-	targets     += env.o env_asm.o sched.o entry.o genex.o traps.o
+ifneq ($(filter 2_2,$(stages)),)
+targets += pagetable.o invalidate.o
 endif
-
-ifeq ($(call lab-ge,4), true)
-	targets     += syscall_all.o
+ifneq ($(filter 2_3,$(stages)),)
+targets += tlb_asm.o tlbex.o
+endif
+ifneq ($(filter 3_1,$(stages)),)
+targets += env.o
+endif
+ifneq ($(filter 3_2,$(stages)),)
+targets += load_icode.o
+endif
+ifneq ($(filter 3_3,$(stages)),)
+targets += env_run.o env_asm.o sched.o entry.o genex.o traps.o
+endif
+ifneq ($(filter 4_1,$(stages)),)
+targets += envid.o syscall_all.o
 endif

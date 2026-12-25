@@ -2,8 +2,6 @@
 #include <lib.h>
 #include <mmu.h>
 
-#define PTE_DIRTY 0x0004 // file system block cache is dirty
-
 #define SECT_SIZE 512			  /* Bytes per disk sector */
 #define SECT2BLK (BLOCK_SIZE / SECT_SIZE) /* sectors to a block */
 

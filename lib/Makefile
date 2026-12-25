@@ -1,6 +1,9 @@
 INCLUDES    := -I../include/
 
-targets     := elfloader.o print.o string.o
+targets     := print.o string.o
+ifneq ($(filter 3_2,$(stages)),)
+targets += elfloader.o
+endif
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c -o $@ $<

@@ -4,14 +4,14 @@ void *memcpy(void *dst, const void *src, size_t n) {
 	void *dstaddr = dst;
 	void *max = dst + n;
 
-	if (((u_long)src & 3) != ((u_long)dst & 3)) {
+	if (((u_long)src & 7) != ((u_long)dst & 7)) {
 		while (dst < max) {
 			*(char *)dst++ = *(char *)src++;
 		}
 		return dstaddr;
 	}
 
-	while (((u_long)dst & 3) && dst < max) {
+	while (((u_long)dst & 7) && dst < max) {
 		*(char *)dst++ = *(char *)src++;
 	}
 
@@ -22,7 +22,7 @@ void *memcpy(void *dst, const void *src, size_t n) {
 		src += 8;
 	}
 
-	// finish the remaining 0-3 bytes
+	// finish the remaining 0-7 bytes
 	while (dst < max) {
 		*(char *)dst++ = *(char *)src++;
 	}
@@ -33,9 +33,9 @@ void *memset(void *dst, int c, size_t n) {
 	void *dstaddr = dst;
 	void *max = dst + n;
 	u_char byte = c & 0xff;
-	uint32_t word = byte | byte << 8 | byte << 16 | byte << 24;
+	u_long word = byte * 0x0101010101010101UL;
 
-	while (((u_long)dst & 3) && dst < max) {
+	while (((u_long)dst & 7) && dst < max) {
 		*(u_char *)dst++ = byte;
 	}
 
@@ -45,7 +45,7 @@ void *memset(void *dst, int c, size_t n) {
 		dst += 8;
 	}
 
-	// finish the remaining 0-3 bytes
+	// finish the remaining 0-7 bytes
 	while (dst < max) {
 		*(u_char *)dst++ = byte;
 	}

@@ -3,9 +3,14 @@ ENDIAN         := EL
 
 QEMU           := ~/emulator/qemu/bin/qemu-system-loongarch64
 CROSS_COMPILE  ?= loongarch64-unknown-linux-gnu-
+ifeq ($(shell command -v $(CROSS_COMPILE)gcc),)
+ifneq ($(wildcard $(HOME)/gcc/cross-tools/bin/$(CROSS_COMPILE)gcc),)
+CROSS_COMPILE := $(HOME)/gcc/cross-tools/bin/$(CROSS_COMPILE)
+endif
+endif
 CC             := $(CROSS_COMPILE)gcc
-AS             := $(CROSS_COMPILE)as -mabi=ilp32
-CFLAGS         += -G 0 -nostdlib -fno-pic -ffreestanding -fno-stack-protector -fno-builtin -Wall
+AS             := $(CROSS_COMPILE)as -mabi=lp64s
+CFLAGS         += -msoft-float -mno-lsx -mno-lasx -G 0 -nostdlib -fno-pic -ffreestanding -fno-stack-protector -fno-builtin -Wall
 LD             := $(CROSS_COMPILE)ld
 LDFLAGS        += -mabi=lp64s -m elf64loongarch -G 0 -static -n -nostdlib 
 

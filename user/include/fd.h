@@ -6,11 +6,11 @@
 #define debug 0
 
 #define MAXFD 32
-#define FILEBASE 0x60000000
+#define FILEBASE 0x60000000UL
 #define FDTABLE (FILEBASE - PDMAP)
 
 #define INDEX2FD(i) (FDTABLE + (i) * PTMAP)
-#define INDEX2DATA(i) (FILEBASE + (i) * PDMAP)
+#define INDEX2DATA(i) (FILEBASE + (i) * MAXFILESIZE)
 
 // pre-declare for forward references
 struct Fd;
@@ -53,6 +53,7 @@ struct Filefd {
 	struct File f_file;
 };
 
+void fd_close(struct Fd *fd);
 int fd_alloc(struct Fd **fd);
 int fd_lookup(int fdnum, struct Fd **fd);
 void *fd2data(struct Fd *);

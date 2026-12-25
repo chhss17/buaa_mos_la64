@@ -4,7 +4,7 @@
 
 void exit(void) {
 	// After fs is ready (lab5), all our open files should be closed before dying.
-#if !defined(LAB) || LAB >= 5
+#if LAB_STAGE >= 504
 	close_all();
 #endif
 

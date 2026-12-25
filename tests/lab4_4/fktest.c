@@ -10,7 +10,7 @@ int main() {
 				if ((id = fork()) == 0) {
 					a += 5;
 					int iiiii;
-					for (iiiii = 0; iiiii < 50; iiiii++) {
+					for (iiiii = 0; iiiii < 5; iiiii++) {
 						debugf("\t\t\t\t@this is child4 :a:%d\n", a);
 						syscall_yield();
 					}
@@ -18,7 +18,7 @@ int main() {
 				}
 				a += 4;
 				int iiii;
-				for (iiii = 0; iiii < 50; iiii++) {
+				for (iiii = 0; iiii < 5; iiii++) {
 					debugf("\t\t\t@this is child3 :a:%d\n", a);
 					syscall_yield();
 				}
@@ -26,7 +26,7 @@ int main() {
 			}
 			a += 3;
 			int i;
-			for (i = 0; i < 50; i++) {
+			for (i = 0; i < 5; i++) {
 				debugf("\t\t@this is child2 :a:%d\n", a);
 				syscall_yield();
 			}
@@ -34,15 +34,16 @@ int main() {
 		}
 		a += 2;
 		int ii;
-		for (ii = 0; ii < 50; ii++) {
+		for (ii = 0; ii < 5; ii++) {
 			debugf("\t@this is child1 :a:%d\n", a);
 			syscall_yield();
 		}
 		return 0;
 	}
+	debugf("id :%lx\n",id);
 	a++;
 	int iii;
-	for (iii = 0; iii < 50; iii++) {
+	for (iii = 0; iii < 5; iii++) {
 		debugf("@this is father: a:%d\n", a);
 		syscall_yield();
 	}

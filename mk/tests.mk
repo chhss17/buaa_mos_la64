@@ -31,7 +31,8 @@ endif
 
 
 ifneq ($(wildcard $(test_dir)/Makefile),)
-$(test_dir): $(user_modules)
+.PHONY: $(test_dir)
+$(test_dir): tools $(user_modules)
 	$(MAKE) --directory=$@
 
 init: $(test_dir)
@@ -61,5 +62,5 @@ ifneq ($(pre-env-run),)
 pre-env-run: $(test_dir) include/generated
 	echo "#include \"$$(realpath $(pre-env-run))\"" > include/generated/pre_env_run.h
 
-init: pre-env-run
+kern: pre-env-run
 endif

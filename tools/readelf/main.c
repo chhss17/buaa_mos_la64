@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
 		perror("fseek");
 		goto err;
 	}
-	if (fread(p, fsize, 1, fp) < 0) {
+	if (fread(p, 1, fsize, fp) != fsize) {
 		perror("fread");
 		goto err;
 	}

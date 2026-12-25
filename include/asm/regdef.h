@@ -74,7 +74,7 @@
 #define PTBASE  12U
 #define PTWIDTH  9U
 #define DIR1BASE  21U 
-#define DIR1WIDTH  9U
+#define DIR1WIDTH  10U
 #define DIR2BASE  30U
 #define DIR2WIDTH  0U 
 #define PTEWIDTH  0U
